@@ -1,7 +1,12 @@
 # Pest Dilution Calculator
 
+[![Tests](https://github.com/shivamson2007-dot/Pest-control-dilution-calculator-/actions/workflows/tests.yml/badge.svg)](https://github.com/shivamson2007-dot/Pest-control-dilution-calculator-/actions/workflows/tests.yml)
+[![Build Windows EXE](https://github.com/shivamson2007-dot/Pest-control-dilution-calculator-/actions/workflows/build-exe.yml/badge.svg)](https://github.com/shivamson2007-dot/Pest-control-dilution-calculator-/actions/workflows/build-exe.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-gold.svg)](LICENSE)
+
 A small, free, open-source calculator for pest-control operators.
 Exact chemical mixing, every time — no guesswork on the job.
+Available as a web page, a Python command-line app, and a Windows EXE.
 
 ## What it does
 
@@ -13,13 +18,48 @@ Exact chemical mixing, every time — no guesswork on the job.
 3. **Ready Reckoner** — concentrate needed for common tank sizes
    (1 / 5 / 10 / 15 / 16 / 20 litres) at your label dose.
 
-## How to use
-
-Open `index.html` in any browser. That is all — no installation, no internet
-needed after download, works on a phone at the job site.
-
 Example: label dose `2.1 ml/L`, tank `15 L`
 → add **31.5 ml** concentrate, fill with water up to 15 litres total.
+
+## Ways to use it
+
+### Web (no installation)
+Open `index.html` in any browser. Works offline after download,
+including on a phone at the job site.
+
+### Windows EXE
+Download `PestDilutionCalculator.exe` from the
+[Releases](../../releases) page, or from the latest
+[Build Windows EXE](../../actions/workflows/build-exe.yml) run
+(Artifacts section). Double-click to run — no Python needed.
+
+### Python
+Requires Python 3.10+, no external packages:
+
+```bash
+python calculator.py --dose 2.1 --tank 15
+python calculator.py --dose 2.1 --tank 15 --area 100 --rate 5
+python calculator.py            # interactive prompts
+```
+
+## Project structure
+
+| File | Purpose |
+|---|---|
+| `index.html` | Single-file web calculator (HTML/CSS/JS) |
+| `dilution.py` | Tested core arithmetic shared by all front-ends |
+| `calculator.py` | Command-line app; also the EXE entry point |
+| `tests/test_dilution.py` | Unit tests for the core arithmetic |
+| `.github/workflows/tests.yml` | CI: tests on Python 3.10–3.12 |
+| `.github/workflows/build-exe.yml` | CI: builds the Windows EXE with PyInstaller |
+
+## Development
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Safety
 
@@ -32,8 +72,3 @@ empty, rinse, and store dry.
 ## License
 
 MIT — free to use, copy, modify and share. See [LICENSE](LICENSE).
-
-## Contributing
-
-Issues and pull requests are welcome. Ideas: more languages, gel-bait spot
-calculator, rodent bait-station planner.
