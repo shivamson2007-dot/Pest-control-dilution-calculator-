@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pest Dilution Calculator</title>
+<style>
+  :root { --navy:#10233F; --gold:#C2A059; --bg:#F7F3EA; --card:#FFFFFF; --ink:#1B2430; --muted:#5B6572; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Georgia,'Times New Roman',serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--navy); color:#fff; padding:28px 20px 22px; text-align:center; border-bottom:4px solid var(--gold); }
+  header h1 { margin:0; font-size:28px; letter-spacing:2px; text-transform:uppercase; }
+  header p { margin:8px 0 0; color:#D8C491; font-style:italic; }
+  main { max-width:760px; margin:24px auto; padding:0 16px 40px; }
+  .card { background:var(--card); border:1px solid #E3D9C2; border-top:3px solid var(--gold);
+          border-radius:6px; padding:20px 22px; margin-bottom:18px; box-shadow:0 2px 8px rgba(16,35,63,.08); }
+  h2 { margin:0 0 14px; font-size:18px; color:var(--navy); letter-spacing:1px; text-transform:uppercase; }
+  label { display:block; font-size:14px; color:var(--muted); margin:12px 0 4px; }
+  input { width:100%; padding:10px 12px; font-size:16px; border:1px solid #C9BFA4; border-radius:4px; }
+  input:focus { outline:2px solid var(--gold); border-color:var(--gold); }
+  .result { background:#FBF7EC; border:1px dashed var(--gold); border-radius:4px; padding:14px 16px; margin-top:16px; font-size:17px; line-height:1.7; }
+  .result b { color:var(--navy); }
+  table { width:100%; border-collapse:collapse; margin-top:10px; font-size:15px; }
+  th { background:var(--navy); color:#fff; padding:9px 10px; text-align:left; font-weight:normal; letter-spacing:.5px; }
+  td { padding:8px 10px; border-bottom:1px solid #EDE4CF; }
+  .note { font-size:13.5px; color:var(--muted); line-height:1.6; }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:0 16px 30px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pest Dilution Calculator</h1>
+  <p>Exact mixing, every time — no guesswork on the job.</p>
+</header>
+<main>
+
+  <section class="card">
+    <h2>1 · Tank Mix</h2>
+    <label for="dose">Label dose — concentrate per litre of water (ml/L or g/L)</label>
+    <input id="dose" type="number" min="0" step="any" value="2.1">
+    <label for="tank">Tank size (litres)</label>
+    <input id="tank" type="number" min="0" step="any" value="15">
+    <div class="result" id="tankResult"></div>
+  </section>
+
+  <section class="card">
+    <h2>2 · Area Job</h2>
+    <label for="area">Area to treat (square metres)</label>
+    <input id="area" type="number" min="0" step="any" value="100">
+    <label for="rate">Emulsion to apply per square metre (litres/m²)</label>
+    <input id="rate" type="number" min="0" step="any" value="5">
+    <div class="result" id="areaResult"></div>
+  </section>
+
+  <section class="card">
+    <h2>3 · Ready Reckoner</h2>
+    <p class="note">Concentrate needed at the label dose above, for common tank sizes:</p>
+    <table>
+      <thead><tr><th>Tank</th><th>Concentrate</th><th>Water (approx.)</th></tr></thead>
+      <tbody id="reckoner"></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Safety First</h2>
+    <p class="note">
+      This calculator only does arithmetic. The label on the pack in your hand is the final
+      authority for dose, pest, surface and safety. Always wear chemical-resistant nitrile
+      gloves, eye protection and a respirator while mixing. Never leave mixed chemical in
+      the tank overnight — empty, rinse, and store dry.
+    </p>
+  </section>
+
+</main>
+<footer>Open source under the MIT License · Built for honest, exact pest-control work.</footer>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const fmt = n => (Math.round(n * 100) / 100).toLocaleString('en-IN');
+
+  function calculate() {
+    const dose = parseFloat($('dose').value) || 0;   // ml or g per litre
+    const tank = parseFloat($('tank').value) || 0;   // litres
+    const area = parseFloat($('area').value) || 0;   // m²
+    const rate = parseFloat($('rate').value) || 0;   // litres per m²
+
+    const tankConc = dose * tank;
+    $('tankResult').innerHTML =
+      'Add <b>' + fmt(tankConc) + ' ml/g concentrate</b> to the tank, then fill with water ' +
+      'up to <b>' + fmt(tank) + ' litres</b> total. Mix well before spraying.';
+
+    const emulsion = area * rate;
+    const areaConc = dose * emulsion;
+    $('areaResult').innerHTML =
+      'Total emulsion needed: <b>' + fmt(emulsion) + ' litres</b><br>' +
+      'Total concentrate needed: <b>' + fmt(areaConc) + ' ml/g</b>' +
+      (areaConc >= 1000 ? ' (= <b>' + fmt(areaConc / 1000) + ' litres/kg</b>)' : '') + '<br>' +
+      'Tank refills at current tank size: <b>' +
+      (tank > 0 ? Math.ceil(emulsion / tank) : '—') + '</b>';
+
+    $('reckoner').innerHTML = [1, 5, 10, 15, 16, 20].map(t =>
+      '<tr><td>' + t + ' L</td><td>' + fmt(dose * t) + ' ml/g</td><td>' +
+      fmt(t - (dose * t) / 1000) + ' L</td></tr>'
+    ).join('');
+  }
+
+  ['dose', 'tank', 'area', 'rate'].forEach(id => $(id).addEventListener('input', calculate));
+  calculate();
+</script>
+</body>
+</html>
